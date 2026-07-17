@@ -1,0 +1,14 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Generated output (PDFs, preview PNGs, gap reports)
+output/
+
+# macOS
+.DS_Store
+
+# Editor
+*.swp
