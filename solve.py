@@ -19,13 +19,13 @@ import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-os.chdir(HERE)
 
 from validate import report as validate_report
 import render as R
 
 
 def main():
+    os.chdir(HERE)  # renderer reads glyphs/ and writes output/ relative to HERE
     ap = argparse.ArgumentParser()
     ap.add_argument('textfile', help='solution text file (markup per MARKUP.md)')
     ap.add_argument('--name', default=None,

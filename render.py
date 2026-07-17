@@ -13,6 +13,10 @@ from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 import cv2
 
+from charset import (
+    FALLBACKS, SUPERSCRIPT_MAP, SUBSCRIPT_MAP,
+)
+
 
 def elastic_warp(img, magnitude=1.8, grid=10):
     """Apply a small smooth random displacement to make each glyph instance unique."""
@@ -109,35 +113,6 @@ def load_glyphs():
             cache[ch].append(v2)
     return cache
 
-
-FALLBACKS = {
-    '×': '*', '—': '-', '–': '-', '−': '-',  # all dash-likes → hyphen glyph
-    '’': "'", '‘': "'", '“': '"', '”': '"',
-    '·': '*', '±': '+',
-    '_': '-', '\t': ' ',
-    '%': '/', '#': '+', '\\': '/', '@': 'a', '&': '+',
-    # Greek capitals that I don't have glyphs for — map to similar Latin shapes
-    'Π': 'π',  # Greek capital Pi → lowercase π
-    'Φ': 'F', 'Δ': 'D', 'Λ': 'A', 'Γ': 'T', 'Ω': 'O',
-    'Θ': 'θ', 'Ξ': 'E', 'Ψ': 'Y', 'Σ': 'S',  # Σ already has procedural render, this is fallback
-}
-
-SUPERSCRIPT_MAP = {
-    '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5',
-    '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
-    '⁺': '+', '⁻': '-', '⁼': '=', '⁽': '(', '⁾': ')',
-    'ⁱ': 'i', 'ⁿ': 'n', 'ᵃ': 'a', 'ᵇ': 'b', 'ᵏ': 'k', 'ᵐ': 'm',
-    'ᵀ': 'T',
-}
-# Backward-compat alias (still used in pick_glyph below)
-SUPERSCRIPTS = set(SUPERSCRIPT_MAP.keys())
-
-SUBSCRIPT_MAP = {
-    '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5',
-    '₆': '6', '₇': '7', '₈': '8', '₉': '9',
-    '₊': '+', '₋': '−', '₌': '=', '₍': '(', '₎': ')',
-    'ᵢ': 'i', 'ⱼ': 'j', 'ₖ': 'k', 'ₙ': 'n', 'ₘ': 'm', 'ₐ': 'a',
-}
 
 CONNECTABLE = set('abcdefghijklmnopqrstuvwxyzäöü')
 # Letters whose pen lifts (closed shape or descender) — these usually don't connect to the next letter

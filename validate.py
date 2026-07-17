@@ -10,19 +10,11 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+from charset import PROCEDURAL, SUB_SUP, WHITESPACE, FALLBACKS
+
 TAGS = 'MFSBTXVHRDUI'
 OPEN_RE = re.compile(r'\[([A-Z])\]')
 CLOSE_RE = re.compile(r'\[/([A-Z])\]')
-
-# Characters the renderer can display: real glyphs + procedural + fallbacks + specials.
-PROCEDURAL = set('→≈∫✓')
-SUB_SUP = set('₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵢⱼₖₙₘₐ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿᵃᵇᵏᵐᵀ')
-WHITESPACE = set(' \n\t')
-
-FALLBACKS = {
-    '×', '—', '–', '−', '’', '‘', '“', '”', '·', '±', '_',
-    '%', '#', '\\', '@', '&', 'Π', 'Φ', 'Δ', 'Λ', 'Γ', 'Ω', 'Θ', 'Ξ', 'Ψ', 'Σ',
-}
 
 BAD_PATTERNS = [
     (r'=/=',                'error', "'=/=' renders as literal chars — use '≠'"),
@@ -116,10 +108,7 @@ def validate(text):
     for ch in plain:
         if ch in WHITESPACE or ch in known or ch in PROCEDURAL or ch in SUB_SUP or ch in FALLBACKS:
             continue
-        if ch.isascii() and ch.isprintable() and ch in known:
-            continue
-        if ch not in known:
-            unknown[ch] = unknown.get(ch, 0) + 1
+        unknown[ch] = unknown.get(ch, 0) + 1
     for ch, count in sorted(unknown.items(), key=lambda x: -x[1]):
         issues.append(('error', f"char {ch!r} (U+{ord(ch):04X}) ×{count} has NO glyph and NO fallback — it will be silently dropped"))
 
